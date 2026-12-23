@@ -2,20 +2,26 @@
 body { background: linear-gradient(135deg, #7c3aed, #ec4899); min-height: 100vh; }
 .container { max-width: 500px; margin: 0 auto; padding: 16px; color: white; }
 h1 { font-size: 48px; text-align: center; margin-top: 40px; }
-#home p { text-align: center; margin: 12px 0; opacity: 0.9; }
-.online { background: rgba(255,255,255,0.2); display: inline-block; padding: 8px 16px; border-radius: 20px; }
+#home p { text-align: center; margin: 12px 0; }
 #home { text-align: center; }
-.big-btn { width: 100%; padding: 18px; margin-top: 20px; background: white; color: #7c3aed; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; cursor: pointer; }
+.online { background: rgba(255,255,255,0.2); display: inline-block; padding: 8px 16px; border-radius: 20px; }
+.dot { display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; }
+.gender-box { display: flex; gap: 10px; margin: 10px 0; }
+.g-btn { flex: 1; padding: 14px; border: 2px solid white; background: rgba(255,255,255,0.1); color: white; border-radius: 14px; font-size: 18px; }
+.g-btn.active { background: white; color: #7c3aed; font-weight: 900; }
+.big-btn { width: 100%; padding: 18px; margin-top: 20px; background: white; color: #7c3aed; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; }
 .small { font-size: 12px; opacity: 0.7; margin-top: 12px; }
 .header { display: flex; justify-content: space-between; align-items: center; background: white; color: black; padding: 12px; border-radius: 16px; }
-.header button { border: none; background: #eee; padding: 8px 12px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.header button { border: none; background: #eee; padding: 8px 12px; border-radius: 50%; font-size: 18px; }
 #msgs { background: white; color: black; height: 400px; overflow-y: auto; border-radius: 16px; margin: 12px 0; padding: 12px; }
 .msg { margin: 8px 0; padding: 10px 14px; border-radius: 16px; max-width: 80%; }
 .me { background: #3b82f6; color: white; margin-left: auto; text-align: right; }
 .other { background: #eee; }
 .sys { text-align: center; background: #f3f4f6; color: #666; font-size: 13px; margin: 8px auto; }
+.msg img { width: 100%; border-radius: 12px; margin-top: 4px; }
 #typing { color: white; font-size: 13px; margin-bottom: 8px; }
-.input-box { display: flex; gap: 8px; }
+.input-box { display: flex; gap: 8px; align-items: center; }
 .input-box input { flex: 1; padding: 14px; border: none; border-radius: 30px; outline: none; }
-.input-box button { padding: 14px 20px; border: none; background: #3b82f6; color: white; border-radius: 30px; font-weight: bold; cursor: pointer; }
-.next-btn { width: 100%; padding: 14px; margin-top: 10px; background: #ef4444; color: white; border: none; border-radius: 14px; font-weight: bold; font-size: 16px; cursor: pointer; }
+.input-box button { padding: 14px 20px; border: none; background: #3b82f6; color: white; border-radius: 30px; font-weight: bold; }
+.pic-btn { background: white; padding: 12px 14px; border-radius: 50%; font-size: 18px; }
+.next-btn { width: 100%; padding: 14px; margin-top: 10px; background: #ef4444; color: white; border: none; border-radius: 14px; font-weight: bold; font-size: 16px; }

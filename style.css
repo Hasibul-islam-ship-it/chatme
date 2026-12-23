@@ -1,18 +1,25 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-body { background: linear-gradient(135deg, #7c3aed, #ec4899); min-height: 100vh; }
+body { background: #7c3aed; min-height: 100vh; }
 .container { max-width: 500px; margin: 0 auto; padding: 16px; color: white; }
 h1 { font-size: 48px; text-align: center; margin-top: 40px; }
 #home p { text-align: center; margin: 12px 0; }
 #home { text-align: center; }
+#myName { width: 100%; padding: 14px; border-radius: 14px; border: none; margin-top: 14px; outline: none; }
 .online { background: rgba(255,255,255,0.2); display: inline-block; padding: 8px 16px; border-radius: 20px; }
 .dot { display: inline-block; width: 10px; height: 10px; background: #22c55e; border-radius: 50%; }
 .gender-box { display: flex; gap: 10px; margin: 10px 0; }
 .g-btn { flex: 1; padding: 14px; border: 2px solid white; background: rgba(255,255,255,0.1); color: white; border-radius: 14px; font-size: 18px; }
 .g-btn.active { background: white; color: #7c3aed; font-weight: 900; }
 .big-btn { width: 100%; padding: 18px; margin-top: 20px; background: white; color: #7c3aed; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; }
+#friendList { background: rgba(255,255,255,0.15); border-radius: 14px; padding: 12px; margin-top: 16px; text-align: left; }
 .small { font-size: 12px; opacity: 0.7; margin-top: 12px; }
 .header { display: flex; justify-content: space-between; align-items: center; background: white; color: black; padding: 12px; border-radius: 16px; }
-.header button { border: none; background: #eee; padding: 8px 12px; border-radius: 50%; font-size: 18px; }
+.header button { border: none; background: #eee; padding: 8px 12px; border-radius: 10px; font-size: 16px; }
+.top-btns { display: flex; gap: 8px; margin-top: 10px; }
+.friend-btn { flex: 1; padding: 10px; border: none; border-radius: 12px; background: #facc15; font-weight: bold; }
+.next-btn2 { flex: 1; padding: 10px; border: none; border-radius: 12px; background: #ef4444; color: white; font-weight: bold; }
+#warnText { color: #facc15; font-size: 13px; text-align: center; margin-top: 8px; }
+#banBox { background: red; color: white; padding: 10px; border-radius: 10px; text-align: center; margin-top: 8px; }
 #msgs { background: white; color: black; height: 400px; overflow-y: auto; border-radius: 16px; margin: 12px 0; padding: 12px; }
 .msg { margin: 8px 0; padding: 10px 14px; border-radius: 16px; max-width: 80%; }
 .me { background: #3b82f6; color: white; margin-left: auto; text-align: right; }
@@ -24,6 +31,7 @@ h1 { font-size: 48px; text-align: center; margin-top: 40px; }
 #typing { color: white; font-size: 13px; margin-bottom: 8px; }
 .input-box { display: flex; gap: 8px; align-items: center; }
 .input-box input { flex: 1; padding: 14px; border: none; border-radius: 30px; outline: none; }
-.input-box button { padding: 14px 16px; border: none; background: #3b82f6; color: white; border-radius: 30px; font-weight: bold; }
-.pic-btn { background: white; padding: 12px 14px; border-radius: 50%; font-size: 18px; }
-.next-btn { width: 100%; padding: 14px; margin-top: 10px; background: #ef4444; color: white; border: none; border-radius: 14px; font-weight: bold; font-size: 16px; }
+.input-box button { padding: 14px 12px; border: none; background: #3b82f6; color: white; border-radius: 30px; font-weight: bold; }
+.pic-btn { background: white; color: black; padding: 12px 10px; border-radius: 20px; font-size: 14px; }
+#netBox { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.9); z-index: 999; text-align: center; color: white; padding-top: 150px; }
+#netTimer { color: #facc15; margin: 16px 0; }

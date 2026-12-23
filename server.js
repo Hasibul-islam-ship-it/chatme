@@ -17,19 +17,18 @@ io.on('connection', function(socket){
   online++; io.emit('online-count', online);
   socket.warn = 0;
   socket.on('join', function(data){
-    socket.gender = data.gender || 'boy';
     socket.myName = data.name || 'Stranger';
-    socket.deviceId = data.deviceId;
+    socket.gender = data.gender || 'boy';
     waiting = waiting.filter(function(s){ return s.id !== socket.id; });
-    let idx = -1;
-    for(let i=0;i<waiting.length;i++){ if(waiting[i].gender !== socket.gender && waiting[i].deviceId !== socket.deviceId){ idx=i; break; } }
-    if(idx===-1){ for(let i=0;i<waiting.length;i++){ if(waiting[i].deviceId !== socket.deviceId){ idx=i; break; } } }
-    if(idx!==-1){
-      let p = waiting.splice(idx,1)[0];
+    if(waiting.length > 0){
+      let p = waiting.shift();
       socket.partner = p; p.partner = socket;
       socket.emit('matched',{partnerName:p.myName});
       p.emit('matched',{partnerName:socket.myName});
-    } else { waiting.push(socket); socket.emit('waiting'); }
+    } else {
+      waiting.push(socket);
+      socket.emit('waiting');
+    }
   });
   socket.on('message', function(m){
     if(isBad(m.text)){
@@ -47,22 +46,13 @@ io.on('connection', function(socket){
   socket.on('friend-request', function(){ if(socket.partner) socket.partner.emit('friend-request',{from:socket.myName}); });
   socket.on('friend-accept', function(){ if(socket.partner) socket.partner.emit('friend-accepted',{from:socket.myName}); });
   socket.on('next', function(){
-    if(socket.partner){ socket.partner.emit('partner-left'); socket.partner.partner=null; socket.partner=null; }
+    if(socket.partner){
+      let old = socket.partner;
+      old.partner = null;
+      old.emit('partner-left');
+      old.emit('waiting');
+      if(!waiting.find(function(s){ return s.id===old.id; })) waiting.push(old);
+      socket.partner = null;
+    }
     waiting = waiting.filter(function(s){ return s.id!==socket.id; });
-    let idx=-1;
-    for(let i=0;i<waiting.length;i++){ if(waiting[i].deviceId!==socket.deviceId){ idx=i; break; } }
-    if(idx!==-1){
-      let p=waiting.splice(idx,1)[0];
-      socket.partner=p; p.partner=socket;
-      socket.emit('matched',{partnerName:p.myName});
-      p.emit('matched',{partnerName:socket.myName});
-    } else { waiting.push(socket); socket.emit('waiting'); }
-  });
-  socket.on('disconnect', function(){
-    online--; io.emit('online-count', online);
-    waiting = waiting.filter(function(s){ return s.id!==socket.id; });
-    if(socket.partner){ socket.partner.emit('partner-left'); socket.partner.partner=null; }
-  });
-});
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, function(){ console.log('Running '+PORT); });
+    if(waiting

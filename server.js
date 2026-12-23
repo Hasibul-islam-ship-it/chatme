@@ -3,27 +3,22 @@ const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
 const cors = require('cors');
-
 const app = express();
 app.use(cors());
 app.use(express.static(path.join(__dirname)));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*", maxHttpBufferSize: 10e6 } });
-
 let waiting = [];
 let online = 0;
 let bannedIPs = new Set();
 const BAD = ['sex','xxx','porn','nude','fuck','bitch','chod','chud','magi','khanki','randi','dick','pussy','boobs','penis','vagina','sexy'];
 function isBad(t){ if(!t) return false; let low=t.toLowerCase(); for(let w of BAD){ if(low.includes(w)) return true; } return false; }
-
 function findPartner(socket){
   let idx = waiting.findIndex(function(s){ return s.gender !== socket.gender && s.deviceId !== socket.deviceId; });
   if(idx === -1){ idx = waiting.findIndex(function(s){ return s.deviceId !== socket.deviceId; }); }
   return idx;
 }
-
 app.get('/', function(req,res){ res.sendFile(path.join(__dirname, 'index.html')); });
-
 io.on('connection', function(socket){
   let ip = socket.handshake.address;
   if(bannedIPs.has(ip)){ socket.emit('banned',{msg:'তুমি Ban হয়ে গেছো!'}); socket.disconnect(true); return; }

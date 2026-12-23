@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatMe - অচেনা কারো সাথে চ্যাট</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div id="home">
+    <h1>💬 ChatMe</h1>
+    <p>অচেনা কারো সাথে চ্যাট করো, সম্পূর্ণ ফ্রি!</p>
+    <p class="online">● <span id="onlineCount">0</span> Online</p>
+    <button class="big-btn" onclick="startChat()">Start Chat →</button>
+    <p class="small">কোনো লগইন লাগবে না • 18+</p>
+  </div>
+
+  <div id="chatPage" style="display:none">
+    <div class="header">
+      <button onclick="goHome()">←</button>
+      <b id="status">Stranger খুঁজছি...</b>
+      <span class="online2">● <span id="onlineCount2">0</span></span>
+    </div>
+    <div id="msgs"></div>
+    <p id="typing" style="display:none">Stranger typing...</p>
+    <div class="input-box">
+      <input id="input" placeholder="লিখো..." oninput="onTyping()" onkeydown="if(event.key==='Enter') sendMsg()">
+      <button onclick="sendMsg()">Send</button>
+    </div>
+    <button class="next-btn" onclick="nextChat()">Next Stranger ➡️</button>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

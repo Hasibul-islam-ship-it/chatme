@@ -1,5 +1,14 @@
+// --- SAFE SOCKET - Socket না আসলেও বাটন চলবে ---
 var BACKEND_URL = "https://chatme-eq4c.onrender.com";
-var socket = io(BACKEND_URL, { reconnection: true, reconnectionAttempts: 20, reconnectionDelay: 2000 });
+var socket = null;
+try {
+  if(typeof io !== 'undefined'){
+    socket = io(BACKEND_URL, { reconnection: true, reconnectionAttempts: 20, reconnectionDelay: 2000 });
+  }
+} catch(e){ console.log('Socket error', e); socket = null; }
+if(!socket){
+  socket = { emit: function(){}, on: function(){}, disconnected: true, connect: function(){ location.reload(); } };
+}
 var myGender = 'boy';
 var myName = 'Stranger';
 var myDeviceId = localStorage.getItem('chatme_device') || 'dev_' + Date.now() + '_' + Math.floor(Math.random()*99999);
@@ -83,6 +92,7 @@ function showFriends(){
   else { box.innerHTML = '<b>👥 My Friends (' + list.length + ')</b>' + list.map(function(f){ return '<p>💛 ' + f.name + ' - ' + f.time + '</p>'; }).join(''); }
 }
 showFriends();
+
 function selectGender(g){
   myGender = g;
   var boy = document.getElementById('boyBtn');
@@ -90,6 +100,8 @@ function selectGender(g){
   if(boy) boy.className = 'g-btn' + (g==='boy' ? ' active' : '');
   if(girl) girl.className = 'g-btn' + (g==='girl' ? ' active' : '');
 }
+window.selectGender = selectGender;
+
 function showNetWaiting(){
   if(isOffline) return;
   isOffline = true; netLeft = 60;
@@ -108,7 +120,7 @@ window.addEventListener('online', function(){ hideNetWaiting(); if(socket.discon
 window.addEventListener('offline', function(){ showNetWaiting(); });
 socket.on('disconnect', function(reason){ if(reason !== 'io client disconnect') showNetWaiting(); });
 socket.on('connect', function(){ hideNetWaiting(); });
-socket.on('online-count', function(n){ document.getElementById('onlineCount').innerText=n; document.getElementById('onlineCount2').innerText=n; });
+socket.on('online-count', function(n){ var a=document.getElementById('onlineCount'); if(a) a.innerText=n; var b=document.getElementById('onlineCount2'); if(b) b.innerText=n; });
 socket.on('matched', function(d){
   currentPartner=d.partnerName;
   currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
@@ -150,12 +162,18 @@ function saveFriend(name){ makeFriendPermanent(name); }
 function sendFriendRequest(){ socket.emit('friend-request'); addMsg('তুমি Friend Request পাঠিয়েছো','sys'); }
 function startChat(){
   myName = document.getElementById('myName').value.trim() || 'Stranger';
+  if(socket.disconnected){
+    alert('সার্ভারের সাথে কানেক্ট হচ্ছে... ২ সেকেন্ড পর আবার Start চাপো');
+    location.reload();
+    return;
+  }
   document.getElementById('home').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('msgs').innerHTML='';
   currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
   socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
 }
+window.startChat = startChat;
 function goHome(){
   clearTempIfNotFriend();
   document.getElementById('home').style.display='block';

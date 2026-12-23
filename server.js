@@ -5,36 +5,42 @@ const cors = require('cors');
 const app = express();
 app.use(cors());
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
-let waiting = null;
+const io = new Server(server, { cors: { origin: "*", maxHttpBufferSize: 10e6 } });
+let waiting = [];
 let online = 0;
 app.get('/', (req,res)=> res.send('ChatMe Server Running'));
 io.on('connection', (socket)=>{
   online++; io.emit('online-count', online);
-  socket.on('join', ()=>{
-    if(waiting && waiting.id !== socket.id){
-      let partner = waiting; waiting = null;
+  socket.on('join', (data)=>{
+    socket.gender = data?.gender || 'boy';
+    // Opposite gender khujo
+    let idx = waiting.findIndex(s => s.gender !== socket.gender && s.id !== socket.id);
+    if(idx !== -1){
+      let partner = waiting.splice(idx,1)[0];
       socket.partner = partner; partner.partner = socket;
       socket.emit('matched', {msg:'Stranger পাওয়া গেছে!'});
       partner.emit('matched', {msg:'Stranger পাওয়া গেছে!'});
-    } else { waiting = socket; socket.emit('waiting', {msg:'Stranger খুঁজছি...'}); }
+    } else { waiting.push(socket); socket.emit('waiting', {msg:'Stranger খুঁজছি...'}); }
   });
   socket.on('message', (m)=>{ if(socket.partner) socket.partner.emit('message', m); });
+  socket.on('image', (d)=>{ if(socket.partner) socket.partner.emit('image', d); });
   socket.on('typing', ()=>{ if(socket.partner) socket.partner.emit('typing'); });
   socket.on('stop-typing', ()=>{ if(socket.partner) socket.partner.emit('stop-typing'); });
   socket.on('next', ()=>{
     if(socket.partner){ socket.partner.emit('partner-left', {msg:'Stranger চলে গেছে'}); socket.partner.partner = null; socket.partner = null; }
+    waiting = waiting.filter(s=>s.id!==socket.id);
     socket.emit('waiting', {msg:'নতুন Stranger খুঁজছি...'});
-    if(waiting && waiting.id !== socket.id){
-      let p = waiting; waiting = null;
+    let idx = waiting.findIndex(s => s.gender !== socket.gender && s.id !== socket.id);
+    if(idx !== -1){
+      let p = waiting.splice(idx,1)[0];
       socket.partner = p; p.partner = socket;
       socket.emit('matched', {msg:'নতুন Stranger পাওয়া গেছে!'});
       p.emit('matched', {msg:'নতুন Stranger পাওয়া গেছে!'});
-    } else waiting = socket;
+    } else waiting.push(socket);
   });
   socket.on('disconnect', ()=>{
     online--; io.emit('online-count', online);
-    if(waiting === socket) waiting = null;
+    waiting = waiting.filter(s=>s.id!==socket.id);
     if(socket.partner){ socket.partner.emit('partner-left', {msg:'Stranger চলে গেছে'}); socket.partner.partner = null; }
   });
 });

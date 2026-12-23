@@ -152,16 +152,24 @@ function sendFriendRequest(){ socket.emit('friend-request'); addMsg('তুম�
 function startChat(){
   myGender = window.myGender || myGender;
   myName = document.getElementById('myName').value.trim() || 'Stranger';
-  if(socket.disconnected){
-    alert('সার্ভারের সাথে কানেক্ট হচ্ছে... ২ সেকেন্ড পর আবার Start চাপো');
-    location.reload();
-    return;
-  }
   document.getElementById('home').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('msgs').innerHTML='';
   currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
-  socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
+  document.getElementById('status').innerText = 'সার্ভারের সাথে কানেক্ট হচ্ছে... একটু wait করো ⏳';
+  if(socket.disconnected){
+    socket.connect();
+    var waitTimer = setInterval(function(){
+      if(!socket.disconnected){
+        clearInterval(waitTimer);
+        socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
+        document.getElementById('status').innerText = 'Stranger খুঁজছি...';
+      }
+    }, 1000);
+    setTimeout(function(){ clearInterval(waitTimer); }, 60000);
+  } else {
+    socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
+  }
 }
 window.realStartChat = startChat;
 function goHome(){

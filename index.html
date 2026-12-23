@@ -11,20 +11,25 @@
   <div id="home">
     <h1>💬 ChatMe</h1>
     <p>অচেনা কারো সাথে চ্যাট করো, সম্পূর্ণ ফ্রি!</p>
-    <p class="online">● <span id="onlineCount">0</span> Online</p>
+    <p class="online"><span class="dot"></span> <span id="onlineCount">0</span> Online</p>
+    <p style="margin-top:16px">তুমি কে?</p>
+    <div class="gender-box">
+      <button id="boyBtn" class="g-btn active" onclick="selectGender('boy')">👦 Boy</button>
+      <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">👧 Girl</button>
+    </div>
     <button class="big-btn" onclick="startChat()">Start Chat →</button>
     <p class="small">কোনো লগইন লাগবে না • 18+</p>
   </div>
-
   <div id="chatPage" style="display:none">
     <div class="header">
       <button onclick="goHome()">←</button>
       <b id="status">Stranger খুঁজছি...</b>
-      <span class="online2">● <span id="onlineCount2">0</span></span>
+      <span class="online2"><span class="dot"></span> <span id="onlineCount2">0</span></span>
     </div>
     <div id="msgs"></div>
     <p id="typing" style="display:none">Stranger typing...</p>
     <div class="input-box">
+      <label class="pic-btn">📷<input type="file" id="picInput" accept="image/*" hidden onchange="sendPic(this)"></label>
       <input id="input" placeholder="লিখো..." oninput="onTyping()" onkeydown="if(event.key==='Enter') sendMsg()">
       <button onclick="sendMsg()">Send</button>
     </div>

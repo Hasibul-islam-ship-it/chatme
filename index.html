@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChatMe 💜</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>if(typeof io === 'undefined'){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"><\/script>'); }</script>
 </head>
@@ -19,7 +19,7 @@
       <button id="boyBtn" class="g-btn active" onclick="selectGender('boy')">👦 Boy</button>
       <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">👧 Girl</button>
     </div>
-    <button class="big-btn" onclick="startChat()">🚀 Start Chat</button>
+    <button class="big-btn" onclick="startChatInline()">🚀 Start Chat</button>
     <button class="history-btn" onclick="showHistory()">📂 Saved / Friend Chat দেখো</button>
     <div id="friendList"></div>
     <div id="historyList" style="display:none"></div>
@@ -100,6 +100,38 @@
 
 <div id="recordingBox" style="display:none">🔴 Recording... <span id="recTime">0s</span> - Stop করতে Mic চাপো</div>
 
-<script src="app.js?v=4"></script>
+<script>
+// --- INLINE FIX - app.js না আসলেও Boy/Girl চলবে ---
+window.myGender = 'boy';
+function selectGender(g){
+  window.myGender = g;
+  var boy = document.getElementById('boyBtn');
+  var girl = document.getElementById('girlBtn');
+  if(boy){
+    boy.style.background = (g==='boy' ? 'white' : 'rgba(255,255,255,0.15)');
+    boy.style.color = (g==='boy' ? '#7c3aed' : 'white');
+    boy.style.fontWeight = (g==='boy' ? '900' : 'normal');
+  }
+  if(girl){
+    girl.style.background = (g==='girl' ? 'white' : 'rgba(255,255,255,0.15)');
+    girl.style.color = (g==='girl' ? '#7c3aed' : 'white');
+    girl.style.fontWeight = (g==='girl' ? '900' : 'normal');
+  }
+}
+function startChatInline(){
+  var nameInput = document.getElementById('myName');
+  var name = nameInput ? nameInput.value.trim() : 'Stranger';
+  if(!name) name = 'Stranger';
+  if(window.realStartChat){
+    window.realStartChat();
+  } else {
+    document.getElementById('home').style.display = 'none';
+    document.getElementById('chatPage').style.display = 'block';
+    document.getElementById('status').innerText = 'সার্ভারের সাথে কানেক্ট হচ্ছে... ১ মিনিট wait করো';
+    alert('Hi ' + name + '! Start চাপছো ✅, সার্ভার জাগতেছে...');
+  }
+}
+</script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

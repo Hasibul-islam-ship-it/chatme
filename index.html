@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChatMe 💜</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>if(typeof io === 'undefined'){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"><\/script>'); }</script>
 </head>
@@ -33,105 +33,4 @@
     </div>
     <div class="top-btns">
       <button onclick="sendFriendRequest()" class="friend-btn">🤝 Friend Request</button>
-      <button class="next-btn2" onclick="nextChat()">⏭️ Next</button>
-    </div>
-    <div class="top-btns">
-      <button id="saveBtn" onclick="toggleSaveChat()" style="flex:1; padding:10px; border:none; border-radius:12px; background:#eee; font-weight:bold">💾 Save: OFF</button>
-      <button onclick="goHome(); setTimeout(showHistory,300);" style="flex:1; padding:10px; border:none; border-radius:12px; background:#a78bfa; color:white; font-weight:bold">💬 Friend Chat</button>
-    </div>
-    <p id="warnText"></p>
-    <p id="banBox" style="display:none">তুমি Ban হয়ে গেছো!</p>
-    <div id="msgs"></div>
-    <p id="typing" style="display:none">Stranger typing... ✍️</p>
-    <div class="input-box">
-      <label class="pic-btn">📷<input type="file" id="picInput" accept="image/*" hidden onchange="sendPic(this)"></label>
-      <input id="input" placeholder="লিখো..." oninput="onTyping()" onkeydown="if(event.key==='Enter') sendMsg()">
-      <button id="voiceBtn" onclick="toggleVoice()">🎤</button>
-      <button onclick="sendMsg()">Send ➡️</button>
-    </div>
-    <p class="small" style="text-align:center">💾 Save OFF থাকলে Next করলে সব মুছে যাবে | Friend হলে সব থেকে যাবে</p>
-  </div>
-</div>
-
-<div id="netBox" style="display:none">
-  <div style="font-size:60px">📶❌</div>
-  <h2>নেটওয়ার্ক দুর্বল...</h2>
-  <p>অপেক্ষা করো, নেট আসতেছে...</p>
-  <h1 id="netTimer">60</h1>
-  <p>১ মিনিটের মধ্যে নেট না আসলে চ্যাট কেটে যাবে</p>
-</div>
-
-<div id="picPreviewBox" style="display:none">
-  <div class="popup-box">
-    <h3>📷 এই ছবিটা পাঠাবা?</h3>
-    <img id="previewImg" src="">
-    <div style="display:flex; gap:10px; margin-top:12px">
-      <button onclick="cancelPic()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Cancel</button>
-      <button onclick="confirmSendPic()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#22c55e; color:white; font-weight:bold">✅ Send</button>
-    </div>
-  </div>
-</div>
-
-<div id="friendReqBox" style="display:none">
-  <div class="popup-box">
-    <div style="font-size:50px">🤝</div>
-    <h3 id="friendReqText">Friend Request!</h3>
-    <p>তোমাকে Friend বানাতে চায়</p>
-    <div style="display:flex; gap:10px; margin-top:12px">
-      <button onclick="declineFriend()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Decline</button>
-      <button onclick="acceptFriend()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#facc15; font-weight:bold">✅ Accept</button>
-    </div>
-  </div>
-</div>
-
-<div id="voicePreviewBox" style="display:none">
-  <div class="popup-box">
-    <div style="font-size:50px">🎤</div>
-    <h3>এই ভয়েসটা পাঠাবা?</h3>
-    <p style="font-size:13px; color:#666">আগে শুনে দেখো</p>
-    <audio id="previewAudio" controls style="width:100%; margin-top:12px"></audio>
-    <p id="voiceTime" style="font-size:13px; margin-top:8px">0s এর ভয়েস</p>
-    <div style="display:flex; gap:10px; margin-top:12px">
-      <button onclick="cancelVoice()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Cancel</button>
-      <button onclick="confirmSendVoice()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#22c55e; color:white; font-weight:bold">✅ Send</button>
-    </div>
-  </div>
-</div>
-
-<div id="recordingBox" style="display:none">🔴 Recording... <span id="recTime">0s</span> - Stop করতে Mic চাপো</div>
-
-<script>
-// --- INLINE FIX - app.js না আসলেও Boy/Girl চলবে ---
-window.myGender = 'boy';
-function selectGender(g){
-  window.myGender = g;
-  var boy = document.getElementById('boyBtn');
-  var girl = document.getElementById('girlBtn');
-  if(boy){
-    boy.style.background = (g==='boy' ? 'white' : 'rgba(255,255,255,0.15)');
-    boy.style.color = (g==='boy' ? '#7c3aed' : 'white');
-    boy.style.fontWeight = (g==='boy' ? '900' : 'normal');
-  }
-  if(girl){
-    girl.style.background = (g==='girl' ? 'white' : 'rgba(255,255,255,0.15)');
-    girl.style.color = (g==='girl' ? '#7c3aed' : 'white');
-    girl.style.fontWeight = (g==='girl' ? '900' : 'normal');
-  }
-}
-function startChatInline(){
-  var nameInput = document.getElementById('myName');
-  var name = nameInput ? nameInput.value.trim() : 'Stranger';
-  if(!name) name = 'Stranger';
-  if(window.realStartChat){
-    window.realStartChat();
-  } else {
-    document.getElementById('home').style.display = 'none';
-    document.getElementById('chatPage').style.display = 'block';
-    document.getElementById('status').innerText = 'সার্ভারের সাথে কানেক্ট হচ্ছে... ১ মিনিট wait করো';
-    alert('Hi ' + name + '! Start চাপছো ✅, সার্ভার জাগতেছে...');
-  }
-}
-</script>
-<script src="app.js?v=5"></script>
-</body>
-</html>
+      <button class="

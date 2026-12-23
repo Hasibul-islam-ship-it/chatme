@@ -1,4 +1,3 @@
-// --- SAFE SOCKET - Socket না আসলেও বাটন চলবে ---
 var BACKEND_URL = "https://chatme-eq4c.onrender.com";
 var socket = null;
 try {
@@ -9,7 +8,7 @@ try {
 if(!socket){
   socket = { emit: function(){}, on: function(){}, disconnected: true, connect: function(){ location.reload(); } };
 }
-var myGender = 'boy';
+var myGender = window.myGender || 'boy';
 var myName = 'Stranger';
 var myDeviceId = localStorage.getItem('chatme_device') || 'dev_' + Date.now() + '_' + Math.floor(Math.random()*99999);
 localStorage.setItem('chatme_device', myDeviceId);
@@ -92,16 +91,6 @@ function showFriends(){
   else { box.innerHTML = '<b>👥 My Friends (' + list.length + ')</b>' + list.map(function(f){ return '<p>💛 ' + f.name + ' - ' + f.time + '</p>'; }).join(''); }
 }
 showFriends();
-
-function selectGender(g){
-  myGender = g;
-  var boy = document.getElementById('boyBtn');
-  var girl = document.getElementById('girlBtn');
-  if(boy) boy.className = 'g-btn' + (g==='boy' ? ' active' : '');
-  if(girl) girl.className = 'g-btn' + (g==='girl' ? ' active' : '');
-}
-window.selectGender = selectGender;
-
 function showNetWaiting(){
   if(isOffline) return;
   isOffline = true; netLeft = 60;
@@ -161,6 +150,7 @@ function declineFriend(){
 function saveFriend(name){ makeFriendPermanent(name); }
 function sendFriendRequest(){ socket.emit('friend-request'); addMsg('তুমি Friend Request পাঠিয়েছো','sys'); }
 function startChat(){
+  myGender = window.myGender || myGender;
   myName = document.getElementById('myName').value.trim() || 'Stranger';
   if(socket.disconnected){
     alert('সার্ভারের সাথে কানেক্ট হচ্ছে... ২ সেকেন্ড পর আবার Start চাপো');
@@ -173,7 +163,7 @@ function startChat(){
   currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
   socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
 }
-window.startChat = startChat;
+window.realStartChat = startChat;
 function goHome(){
   clearTempIfNotFriend();
   document.getElementById('home').style.display='block';

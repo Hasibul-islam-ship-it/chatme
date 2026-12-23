@@ -8,8 +8,8 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*", maxHttpBufferSize: 10e6 } });
 let waiting = [];
 let online = 0;
-app.get('/', (req,res)=> res.send('ChatMe Server Running'));
-io.on('connection', (socket)=>{
+app.use(express.static(__dirname));
+app.get('/', (req,res)=> res.sendFile(__dirname + '/index.html'));
   online++; io.emit('online-count', online);
   socket.on('join', (data)=>{
     socket.gender = data?.gender || 'boy';

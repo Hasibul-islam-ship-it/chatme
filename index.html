@@ -19,10 +19,10 @@
       <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">👧 Girl</button>
     </div>
     <button class="big-btn" onclick="startChat()">🚀 Start Chat</button>
-    <button class="history-btn" onclick="showHistory()">📂 Saved Chat দেখো</button>
+    <button class="history-btn" onclick="showHistory()">📂 Saved / Friend Chat দেখো</button>
     <div id="friendList"></div>
     <div id="historyList" style="display:none"></div>
-    <p class="small">⚠️ 18+ কথা বললে Ban - 5 Warning = Ban | চ্যাট তোমার ফোনেই সেভ থাকবে</p>
+    <p class="small">⚠️ 18+ কথা বললে Ban - 5 Warning = Ban</p>
   </div>
   <div id="chatPage" style="display:none">
     <div class="header">
@@ -34,6 +34,10 @@
       <button onclick="sendFriendRequest()" class="friend-btn">🤝 Friend Request</button>
       <button onclick="nextChat()" class="next-btn2">⏭️ Next</button>
     </div>
+    <div class="top-btns">
+      <button id="saveBtn" onclick="toggleSaveChat()" style="flex:1; padding:10px; border:none; border-radius:12px; background:#eee; font-weight:bold">💾 Save: OFF</button>
+      <button onclick="goHome(); showHistory(); showHistory();" style="flex:1; padding:10px; border:none; border-radius:12px; background:#a78bfa; color:white; font-weight:bold">💬 Friend Chat</button>
+    </div>
     <p id="warnText"></p>
     <p id="banBox" style="display:none">তুমি Ban হয়ে গেছো!</p>
     <div id="msgs"></div>
@@ -44,9 +48,10 @@
       <button id="voiceBtn" onclick="toggleVoice()">🎤</button>
       <button onclick="sendMsg()">Send ➡️</button>
     </div>
-    <p class="small" style="text-align:center">💾 এই চ্যাট অটো সেভ হচ্ছে তোমার ব্রাউজারে</p>
+    <p class="small" style="text-align:center">💾 Save OFF থাকলে Next করলে সব মুছে যাবে | Friend হলে সব থেকে যাবে</p>
   </div>
 </div>
+
 <div id="netBox" style="display:none">
   <div style="font-size:60px">📶❌</div>
   <h2>নেটওয়ার্ক দুর্বল...</h2>
@@ -54,6 +59,46 @@
   <h1 id="netTimer">60</h1>
   <p>১ মিনিটের মধ্যে নেট না আসলে চ্যাট কেটে যাবে</p>
 </div>
+
+<div id="picPreviewBox" style="display:none">
+  <div class="popup-box">
+    <h3>📷 এই ছবিটা পাঠাবা?</h3>
+    <img id="previewImg" src="">
+    <div style="display:flex; gap:10px; margin-top:12px">
+      <button onclick="cancelPic()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Cancel</button>
+      <button onclick="confirmSendPic()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#22c55e; color:white; font-weight:bold">✅ Send</button>
+    </div>
+  </div>
+</div>
+
+<div id="friendReqBox" style="display:none">
+  <div class="popup-box">
+    <div style="font-size:50px">🤝</div>
+    <h3 id="friendReqText">Friend Request!</h3>
+    <p>তোমাকে Friend বানাতে চায়</p>
+    <div style="display:flex; gap:10px; margin-top:12px">
+      <button onclick="declineFriend()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Decline</button>
+      <button onclick="acceptFriend()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#facc15; font-weight:bold">✅ Accept</button>
+    </div>
+  </div>
+</div>
+
+<div id="voicePreviewBox" style="display:none">
+  <div class="popup-box">
+    <div style="font-size:50px">🎤</div>
+    <h3>এই ভয়েসটা পাঠাবা?</h3>
+    <p style="font-size:13px; color:#666">আগে শুনে দেখো</p>
+    <audio id="previewAudio" controls style="width:100%; margin-top:12px"></audio>
+    <p id="voiceTime" style="font-size:13px; margin-top:8px">0s এর ভয়েস</p>
+    <div style="display:flex; gap:10px; margin-top:12px">
+      <button onclick="cancelVoice()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#eee; font-weight:bold">❌ Cancel</button>
+      <button onclick="confirmSendVoice()" style="flex:1; padding:14px; border:none; border-radius:12px; background:#22c55e; color:white; font-weight:bold">✅ Send</button>
+    </div>
+  </div>
+</div>
+
+<div id="recordingBox" style="display:none">🔴 Recording... <span id="recTime">0s</span> - Stop করতে Mic চাপো</div>
+
 <script src="app.js"></script>
 </body>
 </html>

@@ -12,29 +12,69 @@ var netTimer = null;
 var netLeft = 60;
 var isOffline = false;
 var currentPartner = 'Stranger';
+var pendingPicData = null;
+var pendingVoiceData = null;
+var pendingFriendName = '';
+var recInterval = null;
+var recSeconds = 0;
+var saveEnabled = false;
+var isFriendNow = false;
+var currentChatMessages = [];
 
 function getTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
-
-// --- CHAT SAVE SYSTEM - যার যার ব্রাউজারে সেভ হবে ---
-function saveChatToBrowser(who, text, type){
+function toggleSaveChat(){
+  saveEnabled = !saveEnabled;
+  var btn = document.getElementById('saveBtn');
+  if(saveEnabled){
+    btn.innerText = '💾 Save: ON'; btn.style.background = '#22c55e'; btn.style.color = 'white';
+    currentChatMessages.forEach(function(m){ saveToStorage(m); });
+    alert('Save ON! এখন থেকে এই চ্যাট সেভ হবে।');
+  } else {
+    btn.innerText = '💾 Save: OFF'; btn.style.background = '#eee'; btn.style.color = 'black';
+    alert('Save OFF! Next করলে এই চ্যাট মুছে যাবে (Friend না হলে)');
+  }
+}
+function saveToStorage(m){
   var all = JSON.parse(localStorage.getItem('chatme_saved_chats') || '[]');
-  all.push({ partner: currentPartner, who: who, text: text, time: getTime(), date: new Date().toLocaleDateString() });
-  if(all.length > 500) all = all.slice(-500);
+  all.push({ partner: currentPartner, who: m.who, text: m.text, time: m.time, date: new Date().toLocaleDateString(), isFriend: isFriendNow });
+  if(all.length > 1000) all = all.slice(-1000);
   localStorage.setItem('chatme_saved_chats', JSON.stringify(all));
+}
+function recordMessage(who, text){
+  var m = { who: who, text: text, time: getTime() };
+  currentChatMessages.push(m);
+  if(saveEnabled || isFriendNow){ saveToStorage(m); }
+}
+function makeFriendPermanent(friendName){
+  currentChatMessages.forEach(function(m){ saveToStorage(m); });
+  var list = JSON.parse(localStorage.getItem('chatme_friends') || '[]');
+  var found = false;
+  for(var i=0;i<list.length;i++){ if(list[i].name===friendName) found=true; }
+  if(!found){ list.push({name: friendName, time: getTime()}); localStorage.setItem('chatme_friends', JSON.stringify(list)); }
+  showFriends();
+  isFriendNow = true;
+}
+function clearTempIfNotFriend(){
+  currentChatMessages = [];
+  saveEnabled = false; isFriendNow = false;
+  var btn = document.getElementById('saveBtn');
+  if(btn){ btn.innerText = '💾 Save: OFF'; btn.style.background = '#eee'; btn.style.color = 'black'; }
 }
 function showHistory(){
   var box = document.getElementById('historyList');
   var all = JSON.parse(localStorage.getItem('chatme_saved_chats') || '[]');
   if(box.style.display === 'block'){ box.style.display='none'; return; }
   box.style.display='block';
-  if(all.length===0){ box.innerHTML='<b>📂 Saved Chat (0)</b><p>এখনো কোনো চ্যাট সেভ নাই।</p>'; return; }
-  var html = '<b>📂 Saved Chat ('+all.length+')</b><br><br>';
-  all.slice(-50).forEach(function(c){ html += '<p style="font-size:13px"><b>'+c.who+':</b> '+c.text+' <span style="opacity:0.7">('+c.partner+' • '+c.time+')</span></p>'; });
-  html += '<button onclick="clearHistory()">🗑️ সব চ্যাট ডিলিট করো</button>';
+  if(all.length===0){ box.innerHTML='<b>📂 Saved / Friend Chat (0)</b><p>কোনো সেভ করা চ্যাট নাই। Save ON করলে বা Friend হলে এখানে থাকবে।</p>'; return; }
+  var html = '<b>📂 Saved / Friend Chat ('+all.length+')</b><br><br>';
+  all.slice(-100).forEach(function(c){
+    var tag = c.isFriend ? '💛 Friend' : '💾 Saved';
+    html += '<p style="font-size:13px"><b>'+c.who+':</b> '+c.text+' <span style="opacity:0.7">('+c.partner+' • '+c.time+' • '+tag+')</span></p>';
+  });
+  html += '<button onclick="clearHistory()">🗑️ সব সেভ করা চ্যাট ডিলিট করো</button>';
   box.innerHTML = html;
 }
-function clearHistory(){ if(confirm('সব সেভ করা চ্যাট ডিলিট করবা?')){ localStorage.removeItem('chatme_saved_chats'); showHistory(); showHistory(); } }
-
+function clearHistory(){ if(confirm('সব সেভ করা চ্যাট ডিলিট করবা? Friend Chat ও মুছে যাবে!')){ localStorage.removeItem('chatme_saved_chats'); showHistory(); showHistory(); } }
 function showFriends(){
   var list = JSON.parse(localStorage.getItem('chatme_friends') || '[]');
   var box = document.getElementById('friendList');
@@ -43,7 +83,6 @@ function showFriends(){
   else { box.innerHTML = '<b>👥 My Friends (' + list.length + ')</b>' + list.map(function(f){ return '<p>💛 ' + f.name + ' - ' + f.time + '</p>'; }).join(''); }
 }
 showFriends();
-
 function selectGender(g){
   myGender = g;
   document.getElementById('boyBtn').classList.toggle('active', g==='boy');
@@ -65,39 +104,61 @@ function showNetWaiting(){
 function hideNetWaiting(){ isOffline=false; clearInterval(netTimer); var box=document.getElementById('netBox'); if(box) box.style.display='none'; }
 window.addEventListener('online', function(){ hideNetWaiting(); if(socket.disconnected) socket.connect(); });
 window.addEventListener('offline', function(){ showNetWaiting(); });
-
 socket.on('disconnect', function(reason){ if(reason !== 'io client disconnect') showNetWaiting(); });
 socket.on('connect', function(){ hideNetWaiting(); });
 socket.on('online-count', function(n){ document.getElementById('onlineCount').innerText=n; document.getElementById('onlineCount2').innerText=n; });
-socket.on('matched', function(d){ currentPartner=d.partnerName; document.getElementById('status').innerText=d.partnerName+' পাওয়া গেছে! 💜'; addMsg(d.msg,'sys'); });
+socket.on('matched', function(d){
+  currentPartner=d.partnerName;
+  currentChatMessages=[]; saveEnabled=false; isFriendNow=false;
+  var btn=document.getElementById('saveBtn'); if(btn){ btn.innerText='💾 Save: OFF'; btn.style.background='#eee'; btn.style.color='black'; }
+  document.getElementById('status').innerText=d.partnerName+' পাওয়া গেছে! 💜';
+  addMsg(d.msg,'sys');
+});
 socket.on('waiting', function(d){ document.getElementById('status').innerText=d.msg; });
 socket.on('partner-left', function(d){ document.getElementById('status').innerText=d.msg; addMsg(d.msg,'sys'); });
-socket.on('message', function(m){ addMsg(m.text,'other'); saveChatToBrowser('Stranger', m.text, 'other'); socket.emit('seen',{time:getTime()}); });
-socket.on('image', function(d){ addImage(d.data,'other'); saveChatToBrowser('Stranger','📷 ছবি পাঠিয়েছে','other'); socket.emit('seen',{time:getTime()}); });
-socket.on('voice', function(d){ addVoice(d.data,'other'); saveChatToBrowser('Stranger','🎤 ভয়েস পাঠিয়েছে','other'); socket.emit('seen',{time:getTime()}); });
+socket.on('message', function(m){ addMsg(m.text,'other'); recordMessage('Stranger', m.text); socket.emit('seen',{time:getTime()}); });
+socket.on('image', function(d){ addImage(d.data,'other'); recordMessage('Stranger','📷 ছবি পাঠিয়েছে'); socket.emit('seen',{time:getTime()}); });
+socket.on('voice', function(d){ addVoice(d.data,'other'); recordMessage('Stranger','🎤 ভয়েস পাঠিয়েছে'); socket.emit('seen',{time:getTime()}); });
 socket.on('seen', function(d){ if(lastMyMsgDiv){ var s=lastMyMsgDiv.querySelector('.seen'); if(s) s.innerText='Seen '+d.time; } });
-socket.on('friend-request', function(d){ if(confirm(d.from+' Friend Request পাঠিয়েছে! Accept করবা?')){ socket.emit('friend-accept'); saveFriend(d.from); alert(d.from+' এখন তোমার Friend!'); } });
-socket.on('friend-accepted', function(d){ saveFriend(d.from); alert(d.from+' Accept করেছে!'); });
+socket.on('friend-request', function(d){
+  pendingFriendName = d.from;
+  document.getElementById('friendReqText').innerText = d.from + ' Friend Request পাঠিয়েছে!';
+  document.getElementById('friendReqBox').style.display = 'flex';
+});
+socket.on('friend-accepted', function(d){
+  makeFriendPermanent(d.from);
+  alert(d.from+' Accept করেছে! 💛 এখন থেকে সব মেসেজ থেকে যাবে, কিছুই মুছবে না।');
+});
 socket.on('warning', function(d){ document.getElementById('warnText').innerText=d.msg; addMsg(d.msg,'sys'); });
 socket.on('banned', function(d){ document.getElementById('banBox').style.display='block'; document.getElementById('banBox').innerText=d.msg; alert(d.msg); });
 socket.on('typing', function(){ document.getElementById('typing').style.display='block'; });
 socket.on('stop-typing', function(){ document.getElementById('typing').style.display='none'; });
-
-function saveFriend(name){
-  var list = JSON.parse(localStorage.getItem('chatme_friends') || '[]');
-  var found=false; for(var i=0;i<list.length;i++){ if(list[i].name===name) found=true; }
-  if(!found){ list.push({name:name, time:getTime()}); localStorage.setItem('chatme_friends', JSON.stringify(list)); }
-  showFriends();
+function acceptFriend(){
+  document.getElementById('friendReqBox').style.display = 'none';
+  socket.emit('friend-accept');
+  makeFriendPermanent(pendingFriendName);
+  alert(pendingFriendName + ' এখন তোমার Friend! 💛 আগের সব মেসেজ সহ সব থেকে যাবে।');
 }
+function declineFriend(){
+  document.getElementById('friendReqBox').style.display = 'none';
+  addMsg('তুমি Friend Request Decline করছো', 'sys');
+}
+function saveFriend(name){ makeFriendPermanent(name); }
 function sendFriendRequest(){ socket.emit('friend-request'); addMsg('তুমি Friend Request পাঠিয়েছো','sys'); }
 function startChat(){
   myName = document.getElementById('myName').value.trim() || 'Stranger';
   document.getElementById('home').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('msgs').innerHTML='';
+  currentChatMessages=[]; saveEnabled=false; isFriendNow=false;
   socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
 }
-function goHome(){ document.getElementById('home').style.display='block'; document.getElementById('chatPage').style.display='none'; showFriends(); }
+function goHome(){
+  clearTempIfNotFriend();
+  document.getElementById('home').style.display='block';
+  document.getElementById('chatPage').style.display='none';
+  showFriends();
+}
 function addMsg(text, type){
   var div=document.createElement('div'); div.className='msg '+type; div.innerText=text;
   if(type==='me'){ var s=document.createElement('div'); s.className='seen'; s.innerText='Sent '+getTime(); div.appendChild(s); lastMyMsgDiv=div; }
@@ -118,30 +179,81 @@ function addVoice(data, type){
 function sendMsg(){
   if(isOffline){ alert('নেট নাই, একটু অপেক্ষা করো...'); return; }
   var inp=document.getElementById('input'); if(!inp.value.trim()) return;
-  addMsg(inp.value,'me'); saveChatToBrowser('তুমি', inp.value, 'me');
+  addMsg(inp.value,'me'); recordMessage('তুমি', inp.value);
   socket.emit('message',{text: inp.value});
   socket.emit('stop-typing'); inp.value='';
 }
 function sendPic(input){
   var file=input.files[0]; if(!file) return;
   var reader=new FileReader();
-  reader.onload=function(e){ addImage(e.target.result,'me'); saveChatToBrowser('তুমি','📷 ছবি পাঠিয়েছো','me'); socket.emit('image',{data:e.target.result}); };
+  reader.onload=function(e){
+    pendingPicData=e.target.result;
+    document.getElementById('previewImg').src=pendingPicData;
+    document.getElementById('picPreviewBox').style.display='flex';
+  };
   reader.readAsDataURL(file); input.value='';
 }
+function confirmSendPic(){
+  if(!pendingPicData) return;
+  addImage(pendingPicData,'me'); recordMessage('তুমি','📷 ছবি পাঠিয়েছো');
+  socket.emit('image',{data:[STRIPPED]
+  pendingPicData=null;
+  document.getElementById('picPreviewBox').style.display='none';
+}
+function cancelPic(){ pendingPicData=null; document.getElementById('picPreviewBox').style.display='none'; }
 async function toggleVoice(){
   var btn=document.getElementById('voiceBtn');
   if(!isRecording){
-    var stream=await navigator.mediaDevices.getUserMedia({audio:true});
-    mediaRecorder=new MediaRecorder(stream); audioChunks=[];
-    mediaRecorder.ondataavailable=function(e){ audioChunks.push(e.data); };
+    try { var stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+    catch(e){ alert('Mic পারমিশন দাও! ব্রাউজারে Mic Allow চাপো।'); return; }
+    var mime='audio/webm';
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) mime='audio/mp4';
+    else if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime='audio/webm;codecs=opus';
+    mediaRecorder=new MediaRecorder(stream,{mimeType:mime});
+    audioChunks=[];
+    mediaRecorder.ondataavailable=function(e){ if(e.data.size>0) audioChunks.push(e.data); };
     mediaRecorder.onstop=function(){
-      var blob=new Blob(audioChunks,{type:'audio/webm'});
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      clearInterval(recInterval);
+      document.getElementById('recordingBox').style.display='none';
+      if(audioChunks.length===0){ alert('ভয়েস রেকর্ড হয় নাই, আবার চেষ্টা করো'); return; }
+      var blob=new Blob(audioChunks,{type:mime});
       var reader=new FileReader();
-      reader.onload=function(e){ addVoice(e.target.result,'me'); saveChatToBrowser('তুমি','🎤 ভয়েস পাঠিয়েছো','me'); socket.emit('voice',{data:e.target.result}); };
+      reader.onload=function(e){
+        pendingVoiceData=e.target.result;
+        document.getElementById('previewAudio').src=pendingVoiceData;
+        document.getElementById('voiceTime').innerText=recSeconds+'s এর ভয়েস';
+        document.getElementById('voicePreviewBox').style.display='flex';
+      };
       reader.readAsDataURL(blob);
     };
-    mediaRecorder.start(); isRecording=true; btn.innerText='⏹️'; btn.style.background='red';
-  } else { mediaRecorder.stop(); isRecording=false; btn.innerText='🎤'; btn.style.background='#3b82f6'; }
+    mediaRecorder.start(); isRecording=true; recSeconds=0;
+    btn.innerText='⏹️'; btn.style.background='red';
+    document.getElementById('recordingBox').style.display='block';
+    recInterval=setInterval(function(){
+      recSeconds++;
+      document.getElementById('recTime').innerText=recSeconds+'s';
+      if(recSeconds>=60){ toggleVoice(); }
+    },1000);
+  } else {
+    try{ mediaRecorder.stop(); }catch(e){}
+    isRecording=false; btn.innerText='🎤'; btn.style.background='#3b82f6';
+  }
 }
+function confirmSendVoice(){
+  if(!pendingVoiceData) return;
+  addVoice(pendingVoiceData,'me'); recordMessage('তুমি','🎤 ভয়েস পাঠিয়েছো');
+  socket.emit('voice',{data:[STRIPPED]
+  pendingVoiceData=null;
+  document.getElementById('voicePreviewBox').style.display='none';
+}
+function cancelVoice(){ pendingVoiceData=null; document.getElementById('voicePreviewBox').style.display='none'; }
 function onTyping(){ socket.emit('typing'); setTimeout(function(){ socket.emit('stop-typing'); }, 1000); }
-function nextChat(){ document.getElementById('msgs').innerHTML=''; socket.emit('next'); }
+function nextChat(){
+  if(!isFriendNow && !saveEnabled){
+    if(!confirm('Friend না, Next করলে এই চ্যাটের সব তথ্য মুছে যাবে! তুমি কি Sure?')){ return; }
+  }
+  clearTempIfNotFriend();
+  document.getElementById('msgs').innerHTML='';
+  socket.emit('next');
+}

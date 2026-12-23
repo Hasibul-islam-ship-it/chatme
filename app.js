@@ -20,6 +20,7 @@ var recSeconds = 0;
 var saveEnabled = false;
 var isFriendNow = false;
 var currentChatMessages = [];
+var isNexting = false;
 
 function getTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
 function toggleSaveChat(){
@@ -31,7 +32,6 @@ function toggleSaveChat(){
     alert('Save ON! এখন থেকে এই চ্যাট সেভ হবে।');
   } else {
     btn.innerText = '💾 Save: OFF'; btn.style.background = '#eee'; btn.style.color = 'black';
-    alert('Save OFF! Next করলে এই চ্যাট মুছে যাবে (Friend না হলে)');
   }
 }
 function saveToStorage(m){
@@ -85,8 +85,10 @@ function showFriends(){
 showFriends();
 function selectGender(g){
   myGender = g;
-  document.getElementById('boyBtn').classList.toggle('active', g==='boy');
-  document.getElementById('girlBtn').classList.toggle('active', g==='girl');
+  var boy = document.getElementById('boyBtn');
+  var girl = document.getElementById('girlBtn');
+  if(boy) boy.className = 'g-btn' + (g==='boy' ? ' active' : '');
+  if(girl) girl.className = 'g-btn' + (g==='girl' ? ' active' : '');
 }
 function showNetWaiting(){
   if(isOffline) return;
@@ -109,12 +111,13 @@ socket.on('connect', function(){ hideNetWaiting(); });
 socket.on('online-count', function(n){ document.getElementById('onlineCount').innerText=n; document.getElementById('onlineCount2').innerText=n; });
 socket.on('matched', function(d){
   currentPartner=d.partnerName;
-  currentChatMessages=[]; saveEnabled=false; isFriendNow=false;
-  var btn=document.getElementById('saveBtn'); if(btn){ btn.innerText='💾 Save: OFF'; btn.style.background='#eee'; btn.style.color='black'; }
+  currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
+  var btn=document.querySelector('.next-btn2'); if(btn){ btn.innerText='⏭️ Next'; btn.disabled=false; }
+  var saveBtn=document.getElementById('saveBtn'); if(saveBtn){ saveBtn.innerText='💾 Save: OFF'; saveBtn.style.background='#eee'; saveBtn.style.color='black'; }
   document.getElementById('status').innerText=d.partnerName+' পাওয়া গেছে! 💜';
   addMsg(d.msg,'sys');
 });
-socket.on('waiting', function(d){ document.getElementById('status').innerText=d.msg; });
+socket.on('waiting', function(d){ document.getElementById('status').innerText=d.msg+' ⏳'; });
 socket.on('partner-left', function(d){ document.getElementById('status').innerText=d.msg; addMsg(d.msg,'sys'); });
 socket.on('message', function(m){ addMsg(m.text,'other'); recordMessage('Stranger', m.text); socket.emit('seen',{time:getTime()}); });
 socket.on('image', function(d){ addImage(d.data,'other'); recordMessage('Stranger','📷 ছবি পাঠিয়েছে'); socket.emit('seen',{time:getTime()}); });
@@ -150,7 +153,7 @@ function startChat(){
   document.getElementById('home').style.display='none';
   document.getElementById('chatPage').style.display='block';
   document.getElementById('msgs').innerHTML='';
-  currentChatMessages=[]; saveEnabled=false; isFriendNow=false;
+  currentChatMessages=[]; saveEnabled=false; isFriendNow=false; isNexting=false;
   socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
 }
 function goHome(){
@@ -250,10 +253,21 @@ function confirmSendVoice(){
 function cancelVoice(){ pendingVoiceData=null; document.getElementById('voicePreviewBox').style.display='none'; }
 function onTyping(){ socket.emit('typing'); setTimeout(function(){ socket.emit('stop-typing'); }, 1000); }
 function nextChat(){
-  if(!isFriendNow && !saveEnabled){
-    if(!confirm('Friend না, Next করলে এই চ্যাটের সব তথ্য মুছে যাবে! তুমি কি Sure?')){ return; }
-  }
+  if(isNexting){ return; }
+  isNexting = true;
+  var btn = document.querySelector('.next-btn2');
+  if(btn){ btn.innerText = '⏳ খুঁজছি...'; btn.disabled = true; }
+  if(!isFriendNow && !saveEnabled){ addMsg('⚠️ Next করছো, এই চ্যাট মুছে যাবে (Friend না)', 'sys'); }
   clearTempIfNotFriend();
-  document.getElementById('msgs').innerHTML='';
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('status').innerText = 'নতুন Stranger খুঁজছি... ⏳';
+  document.getElementById('typing').style.display = 'none';
   socket.emit('next');
+  setTimeout(function(){
+    if(document.getElementById('status').innerText.indexOf('খুঁজছি') !== -1){
+      socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId });
+    }
+    isNexting = false;
+    if(btn){ btn.innerText = '⏭️ Next'; btn.disabled = false; }
+  }, 1500);
 }

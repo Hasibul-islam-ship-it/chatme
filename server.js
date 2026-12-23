@@ -41,6 +41,8 @@ io.on('connection', function(socket){
     socket.gender = (data && data.gender) || 'boy';
     socket.myName = (data && data.name) || 'Stranger';
     socket.deviceId = (data && data.deviceId) || 'unknown';
+    waiting = waiting.filter(function(s){ return s.id !== socket.id; });
+    if(socket.partner){ socket.partner.partner=null; socket.partner=null; }
     let idx = findPartner(socket);
     if(idx !== -1){
       let partner = waiting.splice(idx,1)[0];
@@ -58,12 +60,22 @@ io.on('connection', function(socket){
   socket.on('typing', function(){ if(socket.partner) socket.partner.emit('typing'); });
   socket.on('stop-typing', function(){ if(socket.partner) socket.partner.emit('stop-typing'); });
   socket.on('next', function(){
-    if(socket.partner){ socket.partner.emit('partner-left',{msg:'Stranger চলে গেছে'}); socket.partner.partner=null; socket.partner=null; }
+    if(socket.partner){
+      socket.partner.emit('partner-left',{msg:'Stranger Next চাপছে, চলে গেছে'});
+      socket.partner.partner=null;
+      socket.partner=null;
+    }
     waiting = waiting.filter(function(s){ return s.id !== socket.id; });
-    socket.emit('waiting',{msg:'নতুন Stranger খুঁজছি...'});
     let idx = findPartner(socket);
-    if(idx !== -1){ let p=waiting.splice(idx,1)[0]; socket.partner=p; p.partner=socket; socket.emit('matched',{msg:'নতুন Stranger পাওয়া গেছে!', partnerName:p.myName}); p.emit('matched',{msg:'নতুন Stranger পাওয়া গেছে!', partnerName:socket.myName}); }
-    else { waiting.push(socket); }
+    if(idx !== -1){
+      let p=waiting.splice(idx,1)[0];
+      socket.partner=p; p.partner=socket;
+      socket.emit('matched',{msg:'নতুন Stranger পাওয়া গেছে!', partnerName:p.myName});
+      p.emit('matched',{msg:'নতুন Stranger পাওয়া গেছে!', partnerName:socket.myName});
+    } else {
+      waiting.push(socket);
+      socket.emit('waiting',{msg:'নতুন Stranger খুঁজছি...'});
+    }
   });
   socket.on('disconnect', function(){
     online--; io.emit('online-count', online);

@@ -1,23 +1,79 @@
 <!DOCTYPE html>
 <html>
-<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChatMe</title></head>
-<body style="background:#7c3aed;color:white;text-align:center;padding:20px;font-family:sans-serif">
-<h1>ChatMe</h1>
-<p id="msg">কোনটা চাপবা?</p>
-<button id="boyBtn" onclick="selectGender('boy')" style="padding:20px;font-size:20px;background:white">Boy</button>
-<button id="girlBtn" onclick="selectGender('girl')" style="padding:20px;font-size:20px;background:pink">Girl</button>
+<head><meta name="viewport" content="width=device-width, initial-scale=1"><title>ChatMe</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body style="background:#7c3aed;color:white;text-align:center;padding:16px;font-family:sans-serif">
+<div id="home">
+  <h1>ChatMe</h1>
+  <p id="msg">কোনটা চাপবা?</p>
+  <input id="myName" placeholder="তোমার নাম" style="width:100%;padding:14px;border-radius:12px;border:none;margin:14px 0">
+  <br>
+  <button id="boyBtn" onclick="selectGender('boy')" style="padding:16px 24px;font-size:20px;background:white">Boy</button>
+  <button id="girlBtn" onclick="selectGender('girl')" style="padding:16px 24px;font-size:20px;background:pink">Girl</button>
+  <br><br>
+  <button onclick="startChat()" style="padding:18px;width:100%;font-size:20px;background:white;color:#7c3aed;border:none;border-radius:14px;font-weight:900">Start Chat</button>
+  <p>🟢 <span id="onlineCount">0</span> Online</p>
+</div>
+
+<div id="chatPage" style="display:none">
+  <p><button onclick="goHome()">Back</button> <b id="status">খুঁজছি...</b> <button onclick="nextChat()">Next</button></p>
+  <div id="msgs" style="background:white;color:black;height:350px;overflow-y:auto;border-radius:14px;padding:12px;text-align:left"></div>
+  <br>
+  <input id="input" placeholder="লিখো..." style="padding:14px;width:65%;border-radius:20px;border:none">
+  <button onclick="sendMsg()" style="padding:14px;background:#3b82f6;color:white;border:none;border-radius:20px">Send</button>
+</div>
+
 <script>
+var myGender = 'boy';
+var myName = 'Stranger';
+var socket = null;
+try { if(typeof io !== 'undefined') socket = io("https://chatme-eq4c.onrender.com"); } catch(e){}
+if(!socket) socket = { emit: function(){}, on: function(){} };
+
 function selectGender(g){
-  alert(g + ' চাপছো - কাজ করতেছে!');
+  myGender = g;
   document.getElementById('msg').innerText = g + ' সিলেক্ট হইছে ✅';
-  if(g==='boy'){
-    document.getElementById('boyBtn').style.background='white';
-    document.getElementById('girlBtn').style.background='pink';
-  } else {
-    document.getElementById('girlBtn').style.background='white';
-    document.getElementById('boyBtn').style.background='pink';
-  }
+  document.getElementById('boyBtn').style.background = (g==='boy' ? 'white' : 'pink');
+  document.getElementById('girlBtn').style.background = (g==='girl' ? 'white' : 'pink');
 }
+function startChat(){
+  myName = document.getElementById('myName').value.trim() || 'Stranger';
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('chatPage').style.display = 'block';
+  document.getElementById('status').innerText = 'Stranger খুঁজছি...';
+  var deviceId = localStorage.getItem('chatme_device') || 'dev_'+Date.now();
+  localStorage.setItem('chatme_device', deviceId);
+  window.myDeviceId = deviceId;
+  socket.emit('join', { gender: myGender, name: myName, deviceId: deviceId });
+}
+function goHome(){
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('chatPage').style.display = 'none';
+}
+function nextChat(){
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('status').innerText = 'নতুন Stranger খুঁজছি...';
+  socket.emit('next');
+}
+function addMsg(t, me){
+  var d = document.createElement('div');
+  d.style.cssText = 'margin:8px 0;padding:10px;border-radius:12px;max-width:85%;' + (me ? 'background:#3b82f6;color:white;margin-left:auto;text-align:right' : 'background:#eee');
+  d.innerText = t;
+  document.getElementById('msgs').appendChild(d);
+}
+function sendMsg(){
+  var inp = document.getElementById('input');
+  if(!inp.value.trim()) return;
+  addMsg(inp.value, true);
+  socket.emit('message', { text: inp.value });
+  inp.value = '';
+}
+socket.on('online-count', function(n){ document.getElementById('onlineCount').innerText = n; });
+socket.on('matched', function(d){ document.getElementById('status').innerText = d.partnerName + ' পাওয়া গেছে!'; addMsg(d.partnerName + ' পাওয়া গেছে!', false); });
+socket.on('waiting', function(){ document.getElementById('status').innerText = 'Stranger খুঁজছি...'; });
+socket.on('partner-left', function(){ document.getElementById('status').innerText = 'Stranger চলে গেছে'; addMsg('Stranger চলে গেছে', false); });
+socket.on('message', function(m){ addMsg(m.text, false); });
 </script>
 </body>
 </html>

@@ -3,34 +3,233 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ChatMe 💜</title>
-<link rel="stylesheet" href="style.css?v=6">
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
-<script>if(typeof io === 'undefined'){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"><\/script>'); }</script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { background: linear-gradient(135deg,#7c3aed,#ec4899); min-height: 100vh; }
+.box { max-width: 500px; margin: 0 auto; padding: 16px; color: white; }
+h1 { font-size: 46px; text-align: center; margin-top: 30px; }
+.center { text-align: center; margin: 12px 0; }
+#myName { width: 100%; padding: 14px; border-radius: 14px; border: none; outline: none; font-size: 16px; margin-top: 14px; }
+.online { background: rgba(255,255,255,0.25); display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: bold; }
+.gender { display: flex; gap: 10px; margin: 12px 0; }
+.g-btn { flex: 1; padding: 14px; border: 2px solid white; background: rgba(255,255,255,0.15); color: white; border-radius: 14px; font-size: 18px; }
+.g-btn.on { background: white; color: #7c3aed; font-weight: 900; }
+.big { width: 100%; padding: 18px; margin-top: 16px; background: white; color: #7c3aed; border: none; border-radius: 16px; font-size: 20px; font-weight: 900; }
+.yellow { width: 100%; padding: 14px; margin-top: 10px; background: #facc15; border: none; border-radius: 16px; font-size: 16px; font-weight: bold; }
+.card { background: rgba(255,255,255,0.2); border-radius: 14px; padding: 12px; margin-top: 16px; text-align: left; }
+.small { font-size: 12px; opacity: 0.85; margin-top: 12px; text-align: center; }
+.header { display: flex; justify-content: space-between; align-items: center; background: white; color: black; padding: 12px; border-radius: 16px; }
+.header button { border: none; background: #eee; padding: 8px 12px; border-radius: 10px; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.row button { flex: 1; padding: 11px; border: none; border-radius: 12px; font-weight: bold; }
+.friend-btn { background: #facc15; } .next-btn { background: #ef4444; color: white; }
+#warn { color: #facc15; text-align: center; font-size: 13px; margin-top: 8px; }
+#msgs { background: white; color: black; height: 380px; overflow-y: auto; border-radius: 16px; margin: 12px 0; padding: 12px; }
+.msg { margin: 8px 0; padding: 10px 14px; border-radius: 16px; max-width: 85%; word-break: break-word; }
+.me { background: #3b82f6; color: white; margin-left: auto; text-align: right; }
+.other { background: #eee; } .sys { text-align: center; background: #f3f4f6; color: #666; font-size: 13px; margin: 8px auto; }
+.msg img { width: 100%; border-radius: 12px; margin-top: 4px; } .msg audio { width: 100%; margin-top: 4px; }
+.seen { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+.input-box { display: flex; gap: 8px; align-items: center; }
+.input-box input { flex: 1; padding: 14px; border: none; border-radius: 30px; outline: none; }
+.input-box button { padding: 14px 12px; border: none; background: #3b82f6; color: white; border-radius: 30px; font-weight: bold; }
+.pic-btn { background: white; color: black; padding: 12px 10px; border-radius: 20px; }
+.popup { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.popup-box { background: white; color: black; width: 100%; max-width: 350px; padding: 20px; border-radius: 20px; text-align: center; }
+.popup-box img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 14px; margin-top: 10px; }
+#recBox { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 10px 20px; border-radius: 30px; z-index: 1001; font-weight: bold; }
+</style>
 </head>
 <body>
-<div class="container">
+<div class="box">
   <div id="home">
     <h1>💜 ChatMe</h1>
-    <p>অচেনা কারো সাথে চ্যাট করো!</p>
-    <p class="online">🟢 <span id="onlineCount">0</span> Online</p>
+    <p class="center">অচেনা কারো সাথে চ্যাট করো!</p>
+    <p class="center"><span class="online">🟢 <span id="onlineCount">0</span> Online</span></p>
     <input id="myName" placeholder="✨ তোমার নাম লিখো...">
-    <p style="margin-top:16px">তুমি কে?</p>
-    <div class="gender-box">
-      <button id="boyBtn" class="g-btn active" onclick="selectGender('boy')">👦 Boy</button>
+    <p class="center" style="margin-top:16px">তুমি কে?</p>
+    <div class="gender">
+      <button id="boyBtn" class="g-btn on" onclick="selectGender('boy')">👦 Boy</button>
       <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">👧 Girl</button>
     </div>
-    <button class="big-btn" onclick="startChatInline()">🚀 Start Chat</button>
-    <button class="history-btn" onclick="showHistory()">📂 Saved / Friend Chat দেখো</button>
-    <div id="friendList"></div>
-    <div id="historyList" style="display:none"></div>
-    <p class="small">⚠️ 18+ কথা বললে Ban - 5 Warning = Ban</p>
+    <button class="big" onclick="startChat()">🚀 Start Chat</button>
+    <button class="yellow" onclick="showSaved()">📂 Friend / Saved Chat দেখো</button>
+    <div id="friendList" class="card"><b>👥 My Friends (0)</b><p style="font-size:13px">এখনো কোনো Friend নাই।</p></div>
+    <div id="savedList" class="card" style="display:none"></div>
+    <p class="small">🚫 18+ কথা বলা যাবে না - 3 বার Warning = Ban</p>
   </div>
+
   <div id="chatPage" style="display:none">
     <div class="header">
       <button onclick="goHome()">⬅️ Back</button>
       <b id="status">Stranger খুঁজছি...</b>
       <span>🟢 <span id="onlineCount2">0</span></span>
     </div>
-    <div class="top-btns">
-      <button onclick="sendFriendRequest()" class="friend-btn">🤝 Friend Request</button>
-      <button class="
+    <div class="row">
+      <button class="friend-btn" onclick="sendFriendRequest()">🤝 Friend Request</button>
+      <button class="next-btn" onclick="nextChat()">⏭️ Next</button>
+    </div>
+    <p id="warn"></p>
+    <div id="msgs"></div>
+    <p id="typing" style="display:none; color:white; font-size:13px">Stranger typing... ✍️</p>
+    <div class="input-box">
+      <label class="pic-btn">📷<input type="file" id="picInput" accept="image/*" hidden onchange="sendPic(this)"></label>
+      <input id="input" placeholder="লিখো..." oninput="onTyping()" onkeydown="if(event.key==='Enter') sendMsg()">
+      <button id="voiceBtn" onclick="toggleVoice()">🎤</button>
+      <button onclick="sendMsg()">Send ➡️</button>
+    </div>
+    <p class="small">💛 Friend হলে সব মেসেজ থেকে যাবে | Friend না হলে বের হলে সব মুছে যাবে</p>
+  </div>
+</div>
+
+<div id="picBox" class="popup" style="display:none"><div class="popup-box"><h3>📷 এই ছবিটা পাঠাবা?</h3><img id="previewImg"><div class="row" style="margin-top:12px"><button onclick="cancelPic()" style="background:#eee">❌ Cancel</button><button onclick="confirmPic()" style="background:#22c55e;color:white">✅ Send</button></div></div></div>
+<div id="friendBox" class="popup" style="display:none"><div class="popup-box"><div style="font-size:50px">🤝</div><h3 id="friendText">Friend Request!</h3><p>তোমাকে Friend বানাতে চায়</p><div class="row" style="margin-top:12px"><button onclick="declineFriend()" style="background:#eee">❌ Decline</button><button onclick="acceptFriend()" style="background:#facc15">✅ Accept</button></div></div></div>
+<div id="voiceBox" class="popup" style="display:none"><div class="popup-box"><div style="font-size:50px">🎤</div><h3>এই ভয়েসটা পাঠাবা?</h3><p style="font-size:13px;color:#666">আগে শুনে দেখো</p><audio id="previewAudio" controls style="width:100%;margin-top:12px"></audio><p id="voiceTime" style="font-size:13px;margin-top:8px"></p><div class="row" style="margin-top:12px"><button onclick="cancelVoice()" style="background:#eee">❌ Cancel</button><button onclick="confirmVoice()" style="background:#22c55e;color:white">✅ Send</button></div></div></div>
+<div id="recBox" style="display:none">🔴 Recording... <span id="recTime">0s</span> - Stop করতে Mic চাপো</div>
+
+<script>
+var socket = null;
+try { if(typeof io !== 'undefined') socket = io("https://chatme-eq4c.onrender.com", { reconnection: true }); } catch(e){}
+if(!socket) socket = { emit: function(){}, on: function(){}, disconnected: true, connect: function(){} };
+var myGender = 'boy', myName = 'Stranger';
+var myDeviceId = localStorage.getItem('chatme_device') || 'dev_'+Date.now()+'_'+Math.floor(Math.random()*99999);
+localStorage.setItem('chatme_device', myDeviceId);
+var currentPartner = 'Stranger', isFriendNow = false, currentMsgs = [];
+var pendingPic = null, pendingVoice = null, pendingFriend = '';
+var mediaRecorder = null, audioChunks = [], isRecording = false, recSec = 0, recTimer = null, lastMyDiv = null;
+function getTime(){ return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); }
+function selectGender(g){
+  myGender = g;
+  document.getElementById('boyBtn').className = 'g-btn' + (g==='boy' ? ' on' : '');
+  document.getElementById('girlBtn').className = 'g-btn' + (g==='girl' ? ' on' : '');
+}
+function showFriends(){
+  var list = JSON.parse(localStorage.getItem('chatme_friends') || '[]');
+  var box = document.getElementById('friendList');
+  if(list.length===0) box.innerHTML = '<b>👥 My Friends (0)</b><p style="font-size:13px">এখনো কোনো Friend নাই।</p>';
+  else box.innerHTML = '<b>👥 My Friends ('+list.length+')</b>' + list.map(function(f){ return '<p>💛 '+f.name+' - '+f.time+'</p>'; }).join('');
+}
+showFriends();
+function saveMsg(who, text){
+  var m = { who: who, text: text, time: getTime() };
+  currentMsgs.push(m);
+  if(isFriendNow){
+    var all = JSON.parse(localStorage.getItem('chatme_saved') || '[]');
+    all.push({ partner: currentPartner, who: who, text: text, time: getTime() });
+    if(all.length>1000) all = all.slice(-1000);
+    localStorage.setItem('chatme_saved', JSON.stringify(all));
+  }
+}
+function makeFriend(name){
+  currentMsgs.forEach(function(m){
+    var all = JSON.parse(localStorage.getItem('chatme_saved') || '[]');
+    all.push({ partner: currentPartner, who: m.who, text: m.text, time: m.time });
+    localStorage.setItem('chatme_saved', JSON.stringify(all));
+  });
+  var list = JSON.parse(localStorage.getItem('chatme_friends') || '[]');
+  var found = false; for(var i=0;i<list.length;i++){ if(list[i].name===name) found=true; }
+  if(!found){ list.push({name:name, time:getTime()}); localStorage.setItem('chatme_friends', JSON.stringify(list)); }
+  showFriends(); isFriendNow = true;
+}
+function showSaved(){
+  var box = document.getElementById('savedList');
+  var all = JSON.parse(localStorage.getItem('chatme_saved') || '[]');
+  if(box.style.display==='block'){ box.style.display='none'; return; }
+  box.style.display='block';
+  if(all.length===0){ box.innerHTML='<b>📂 Friend / Saved Chat (0)</b><p>Friend হলে এখানে সব চ্যাট থাকবে।</p>'; return; }
+  var h = '<b>📂 Friend Chat ('+all.length+')</b><br><br>';
+  all.slice(-100).forEach(function(c){ h += '<p style="font-size:13px"><b>'+c.who+':</b> '+c.text+' <span style="opacity:0.7">('+c.partner+' • '+c.time+')</span></p>'; });
+  h += '<br><button onclick="clearSaved()" style="background:#ef4444;color:white;border:none;padding:8px 12px;border-radius:10px">🗑️ সব ডিলিট</button>';
+  box.innerHTML = h;
+}
+function clearSaved(){ if(confirm('সব Friend Chat ডিলিট করবা?')){ localStorage.removeItem('chatme_saved'); showSaved(); showSaved(); } }
+socket.on('online-count', function(n){ document.getElementById('onlineCount').innerText=n; document.getElementById('onlineCount2').innerText=n; });
+socket.on('matched', function(d){ currentPartner=d.partnerName; currentMsgs=[]; isFriendNow=false; document.getElementById('status').innerText=d.partnerName+' পাওয়া গেছে! 💜'; addMsg(d.partnerName+' পাওয়া গেছে!','sys'); });
+socket.on('waiting', function(){ document.getElementById('status').innerText='Stranger খুঁজছি... ⏳'; });
+socket.on('partner-left', function(){ document.getElementById('status').innerText='Stranger চলে গেছে'; addMsg('Stranger চলে গেছে','sys'); });
+socket.on('message', function(m){ addMsg(m.text,'other'); saveMsg('Stranger', m.text); socket.emit('seen',{time:getTime()}); });
+socket.on('image', function(d){ addImage(d.data,'other'); saveMsg('Stranger','📷 ছবি পাঠিয়েছে'); socket.emit('seen',{time:getTime()}); });
+socket.on('voice', function(d){ addVoice(d.data,'other'); saveMsg('Stranger','🎤 ভয়েস পাঠিয়েছে'); socket.emit('seen',{time:getTime()}); });
+socket.on('seen', function(d){ if(lastMyDiv){ var s=lastMyDiv.querySelector('.seen'); if(s) s.innerText='Seen '+d.time; } });
+socket.on('typing', function(){ document.getElementById('typing').style.display='block'; });
+socket.on('stop-typing', function(){ document.getElementById('typing').style.display='none'; });
+socket.on('friend-request', function(d){ pendingFriend=d.from; document.getElementById('friendText').innerText=d.from+' Friend Request পাঠিয়েছে!'; document.getElementById('friendBox').style.display='flex'; });
+socket.on('friend-accepted', function(d){ makeFriend(d.from); alert(d.from+' Accept করেছে! 💛 এখন থেকে সব মেসেজ থেকে যাবে।'); });
+socket.on('warning', function(d){ document.getElementById('warn').innerText='⚠️ Warning '+d.n+'/3 - 18+ কথা নিষেধ!'; });
+socket.on('banned', function(){ alert('তুমি Ban হয়ে গেছো! 3 বার 18+ কথা বলেছো।'); goHome(); });
+function acceptFriend(){ document.getElementById('friendBox').style.display='none'; socket.emit('friend-accept'); makeFriend(pendingFriend); alert(pendingFriend+' এখন তোমার Friend! 💛 আগের সব মেসেজ সহ সব থেকে যাবে।'); }
+function declineFriend(){ document.getElementById('friendBox').style.display='none'; addMsg('তুমি Friend Request Decline করছো','sys'); }
+function sendFriendRequest(){ socket.emit('friend-request'); addMsg('তুমি Friend Request পাঠিয়েছো','sys'); }
+function startChat(){
+  myName = document.getElementById('myName').value.trim() || 'Stranger';
+  document.getElementById('home').style.display='none';
+  document.getElementById('chatPage').style.display='block';
+  document.getElementById('msgs').innerHTML='';
+  currentMsgs=[]; isFriendNow=false;
+  document.getElementById('status').innerText='সার্ভারের সাথে কানেক্ট হচ্ছে... ⏳';
+  if(socket.disconnected){ try{ socket.connect(); }catch(e){} }
+  setTimeout(function(){ socket.emit('join', { gender: myGender, name: myName, deviceId: myDeviceId }); }, 1000);
+}
+function goHome(){
+  // বন্ধু না হলে বের হলে সব মুছে যাবে
+  if(!isFriendNow){ currentMsgs = []; }
+  currentMsgs = []; isFriendNow = false;
+  document.getElementById('home').style.display='block';
+  document.getElementById('chatPage').style.display='none';
+  showFriends();
+}
+function nextChat(){
+  if(!isFriendNow){ currentMsgs = []; }
+  currentMsgs = []; isFriendNow = false;
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('status').innerText='নতুন Stranger খুঁজছি... ⏳';
+  socket.emit('next');
+}
+function addMsg(text, type){
+  var div=document.createElement('div'); div.className='msg '+type; div.innerText=text;
+  if(type==='me'){ var s=document.createElement('div'); s.className='seen'; s.innerText='Sent '+getTime(); div.appendChild(s); lastMyDiv=div; }
+  document.getElementById('msgs').appendChild(div); document.getElementById('msgs').scrollTop=99999;
+}
+function addImage(data, type){
+  var div=document.createElement('div'); div.className='msg '+type; var img=document.createElement('img'); img.src=data; div.appendChild(img);
+  if(type==='me'){ var s=document.createElement('div'); s.className='seen'; s.innerText='Sent '+getTime(); div.appendChild(s); lastMyDiv=div; }
+  document.getElementById('msgs').appendChild(div); document.getElementById('msgs').scrollTop=99999;
+}
+function addVoice(data, type){
+  var div=document.createElement('div'); div.className='msg '+type; var aud=document.createElement('audio'); aud.controls=true; aud.src=data; div.appendChild(aud);
+  if(type==='me'){ var s=document.createElement('div'); s.className='seen'; s.innerText='Sent '+getTime(); div.appendChild(s); lastMyDiv=div; }
+  document.getElementById('msgs').appendChild(div); document.getElementById('msgs').scrollTop=99999;
+}
+function sendMsg(){
+  var inp=document.getElementById('input'); if(!inp.value.trim()) return;
+  addMsg(inp.value,'me'); saveMsg('তুমি', inp.value);
+  socket.emit('message',{text: inp.value});
+  socket.emit('stop-typing'); inp.value='';
+}
+function sendPic(input){
+  var file=input.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){ pendingPic=e.target.result; document.getElementById('previewImg').src=pendingPic; document.getElementById('picBox').style.display='flex'; };
+  reader.readAsDataURL(file); input.value='';
+}
+function confirmPic(){ if(!pendingPic) return; addImage(pendingPic,'me'); saveMsg('তুমি','📷 ছবি পাঠিয়েছো'); socket.emit('image',{data:[STRIPPED] pendingPic=null; document.getElementById('picBox').style.display='none'; }
+function cancelPic(){ pendingPic=null; document.getElementById('picBox').style.display='none'; }
+async function toggleVoice(){
+  var btn=document.getElementById('voiceBtn');
+  if(!isRecording){
+    try { var stream=await navigator.mediaDevices.getUserMedia({audio:true}); } catch(e){ alert('Mic পারমিশন দাও!'); return; }
+    var mime='audio/webm'; if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) mime='audio/mp4';
+    mediaRecorder=new MediaRecorder(stream,{mimeType:mime}); audioChunks=[];
+    mediaRecorder.ondataavailable=function(e){ if(e.data.size>0) audioChunks.push(e.data); };
+    mediaRecorder.onstop=function(){ stream.getTracks().forEach(function(t){ t.stop(); }); clearInterval(recTimer); document.getElementById('recBox').style.display='none'; if(audioChunks.length===0){ alert('ভয়েস হয় নাই'); return; } var blob=new Blob(audioChunks,{type:mime}); var reader=new FileReader(); reader.onload=function(e){ pendingVoice=e.target.result; document.getElementById('previewAudio').src=pendingVoice; document.getElementById('voiceTime').innerText=recSec+'s এর ভয়েস'; document.getElementById('voiceBox').style.display='flex'; }; reader.readAsDataURL(blob); };
+    mediaRecorder.start(); isRecording=true; recSec=0; btn.innerText='⏹️'; btn.style.background='red'; document.getElementById('recBox').style.display='block';
+    recTimer=setInterval(function(){ recSec++; document.getElementById('recTime').innerText=recSec+'s'; if(recSec>=60) toggleVoice(); },1000);
+  } else { try{ mediaRecorder.stop(); }catch(e){} isRecording=false; btn.innerText='🎤'; btn.style.background='#3b82f6'; }
+}
+function confirmVoice(){ if(!pendingVoice) return; addVoice(pendingVoice,'me'); saveMsg('তুমি','🎤 ভয়েস পাঠিয়েছো'); socket.emit('voice',{data:[STRIPPED] pendingVoice=null; document.getElementById('voiceBox').style.display='none'; }
+function cancelVoice(){ pendingVoice=null; document.getElementById('voiceBox').style.display='none'; }
+function onTyping(){ socket.emit('typing'); setTimeout(function(){ socket.emit('stop-typing'); }, 1000); }
+</script>
+</body>
+</html>

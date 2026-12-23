@@ -9,47 +9,47 @@
 <body>
 <div class="container">
   <div id="home">
-    <h1>💬 ChatMe</h1>
+    <h1>ChatMe</h1>
     <p>অচেনা কারো সাথে চ্যাট করো!</p>
     <p class="online"><span class="dot"></span> <span id="onlineCount">0</span> Online</p>
-    <input id="myName" placeholder="তোমার নাম লিখো..." style="width:100%;padding:14px;border-radius:14px;border:none;margin-top:14px;outline:none">
+    <input id="myName" placeholder="তোমার নাম লিখো...">
     <p style="margin-top:16px">তুমি কে?</p>
     <div class="gender-box">
-      <button id="boyBtn" class="g-btn active" onclick="selectGender('boy')">👦 Boy</button>
-      <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">👧 Girl</button>
+      <button id="boyBtn" class="g-btn active" onclick="selectGender('boy')">Boy</button>
+      <button id="girlBtn" class="g-btn" onclick="selectGender('girl')">Girl</button>
     </div>
-    <button class="big-btn" onclick="startChat()">Start Chat →</button>
-    <div id="friendList" style="background:rgba(255,255,255,0.15);border-radius:14px;padding:12px;margin-top:16px;text-align:left"></div>
-    <p class="small">18+ কথা বললে Ban • 5 Warning = Ban • নেট গেলে ১ মিনিট অপেক্ষা করবে</p>
+    <button class="big-btn" onclick="startChat()">Start Chat</button>
+    <div id="friendList"></div>
+    <p class="small">18+ কথা বললে Ban - 5 Warning = Ban</p>
   </div>
   <div id="chatPage" style="display:none">
     <div class="header">
-      <button onclick="goHome()">←</button>
+      <button onclick="goHome()">Back</button>
       <b id="status">Stranger খুঁজছি...</b>
       <span><span class="dot"></span> <span id="onlineCount2">0</span></span>
     </div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button onclick="sendFriendRequest()" style="flex:1;padding:10px;border:none;border-radius:12px;background:#facc15;font-weight:bold">👥 Friend Request</button>
-      <button onclick="nextChat()" style="flex:1;padding:10px;border:none;border-radius:12px;background:#ef4444;color:white;font-weight:bold">Next ➡️</button>
+    <div class="top-btns">
+      <button onclick="sendFriendRequest()" class="friend-btn">Friend Request</button>
+      <button onclick="nextChat()" class="next-btn2">Next</button>
     </div>
-    <p id="warnText" style="color:#facc15;font-size:13px;text-align:center;margin-top:8px"></p>
-    <p id="banBox" style="display:none;background:red;color:white;padding:10px;border-radius:10px;text-align:center;margin-top:8px">তুমি Ban হয়ে গেছো!</p>
+    <p id="warnText"></p>
+    <p id="banBox" style="display:none">তুমি Ban হয়ে গেছো!</p>
     <div id="msgs"></div>
     <p id="typing" style="display:none">Stranger typing...</p>
     <div class="input-box">
-      <label class="pic-btn">📷<input type="file" id="picInput" accept="image/*" hidden onchange="sendPic(this)"></label>
+      <label class="pic-btn">Pic<input type="file" id="picInput" accept="image/*" hidden onchange="sendPic(this)"></label>
       <input id="input" placeholder="লিখো..." oninput="onTyping()" onkeydown="if(event.key==='Enter') sendMsg()">
-      <button id="voiceBtn" onclick="toggleVoice()" style="background:#22c55e">🎤</button>
+      <button id="voiceBtn" onclick="toggleVoice()">Mic</button>
       <button onclick="sendMsg()">Send</button>
     </div>
   </div>
 </div>
-<div id="netBox" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:999;text-align:center;color:white;padding-top:150px">
-  <div style="font-size:60px">📶</div>
-  <h2 style="margin:12px 0">নেটওয়ার্ক দুর্বল...</h2>
+<div id="netBox" style="display:none">
+  <div style="font-size:60px">No Net</div>
+  <h2>নেটওয়ার্ক দুর্বল...</h2>
   <p>অপেক্ষা করো, নেট আসতেছে...</p>
-  <h1 id="netTimer" style="color:#facc15;margin:16px 0">60</h1>
-  <p style="font-size:13px;opacity:0.7">১ মিনিটের মধ্যে নেট না আসলে চ্যাট কেটে যাবে</p>
+  <h1 id="netTimer">60</h1>
+  <p>১ মিনিটের মধ্যে নেট না আসলে চ্যাট কেটে যাবে</p>
 </div>
 <script src="app.js"></script>
 </body>

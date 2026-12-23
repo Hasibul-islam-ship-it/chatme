@@ -1,5 +1,5 @@
 // পরে Render থেকে যেই লিংক পাবা, ওইটা এখানে বসাবা
-const BACKEND_URL = "https://chatme-backend.onrender.com";
+const BACKEND_URL = "https://chatme-eq4c.onrender.com";
 const socket = io(BACKEND_URL);
 
 let myName = "You";
